@@ -49,9 +49,31 @@ def read_books(path: Path) -> list[tuple[str, str]]:
 def run(args: argparse.Namespace, store: Store) -> int:
     path = Path(args.file)
     entries = read_books(path)
-    books = store.add_many(entries)
-    for book in books:
-        print(f"Added {book}")
-    noun = "book" if len(books) == 1 else "books"
-    print(f"Imported {len(books)} {noun} from {path.name}.")
+
+    # A row is a duplicate if its exact title and author are already on the
+    # shelf or appeared earlier in this file.
+    seen = {(book.title, book.author) for book in store.load()}
+    new_entries = []
+    is_new = []
+    for entry in entries:
+        is_new.append(entry not in seen)
+        if entry not in seen:
+            seen.add(entry)
+            new_entries.append(entry)
+
+    # Save once, then report every row in file order.
+    added = iter(store.add_many(new_entries) if new_entries else [])
+    for (title, author), new in zip(entries, is_new):
+        if new:
+            print(f"Added {next(added)}")
+        else:
+            print(f"Skipped (already on shelf): {title} by {author}")
+
+    imported = len(new_entries)
+    skipped = len(entries) - imported
+    noun = "book" if imported == 1 else "books"
+    summary = f"Imported {imported} {noun} from {path.name}"
+    if skipped:
+        summary += f", skipped {skipped}"
+    print(summary + ".")
     return 0

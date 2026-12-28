@@ -41,15 +41,14 @@ Import books from a CSV file into the shelf.
       and leaves the shelf unchanged.
 - [x] Tests in `tests/test_import.py`.
 
-### 2. Skip duplicates — not started
+### 2. Skip duplicates — done
 
-- [ ] Skip a row whose exact title and author are already on the shelf, or
+- [x] Skip a row whose exact title and author are already on the shelf, or
       appeared earlier in the same file.
-- [ ] Print `Skipped (already on shelf): TITLE by AUTHOR` for each skipped row.
-- [ ] End with `Imported N, skipped M` and exit 0.
-- [ ] Tests: a duplicate of a book already on the shelf, a repeat within the
+- [x] Print `Skipped (already on shelf): TITLE by AUTHOR` for each skipped row,
+      in file order alongside the `Added ...` lines.
+- [x] End with `Imported N books from FILE, skipped M.` (the `, skipped M` part
+      only when M > 0) and exit 0.
+- [x] Tests: a duplicate of a book already on the shelf, a repeat within the
       file, re-importing the same file changes nothing, and `books.csv` imports
       5 books and skips 2.
-
-Until task 2 is done, the command adds every row, so don't run it on
-`books.csv` yet.
